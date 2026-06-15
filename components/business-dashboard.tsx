@@ -4206,7 +4206,7 @@ export default function BusinessDashboard({ onViewChange, currentView = "busines
                   />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">Managed Recruiting</h2>
+                  <h2 className="text-xl font-bold text-gray-900 dark:text-white">Managed Recruiting Network</h2>
                   <p className="text-sm text-gray-600 dark:text-gray-400">Professional recruiters at 10-12% (half industry rate)</p>
                 </div>
               </div>
@@ -4325,14 +4325,24 @@ export default function BusinessDashboard({ onViewChange, currentView = "busines
                         <Badge className="bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white border-gray-300 text-xs">{recruiter.fee} fee</Badge>
                       </div>
                     </div>
-                    <Button size="sm" className="bg-gray-900 hover:bg-gray-800 text-white">Hire</Button>
                   </div>
                 ))}
               </div>
 
+              {/* Broadcast to the entire recruiter network — single primary action */}
+              <Button
+                onClick={() => {
+                  setShowProRecruit(false)
+                  setShowJobOrderWizard(true)
+                }}
+                className="w-full h-12 bg-[#FF8C00] hover:bg-[#E67E00] text-white text-base font-bold shadow-lg shadow-[#FF8C00]/30"
+              >
+                <Send className="size-5 mr-2" /> Broadcast Position to All Recruiters
+              </Button>
+
               {/* Agreement Notice */}
               <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-                <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">By selecting a Managed Recruiter, you agree to the BUNGEE Placement Agreement. The recruiter will present a shortlist within 5-10 business days. The placement fee is due within 30 days of the candidate&apos;s start date. All recruiters are background-checked and BUNGEE-certified.</p>
+                <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">By using our professional recruiting services, you are not limited to a single recruiter. Your position is immediately broadcast to our entire network of Bungee-certified experts, all of whom will compete to fill your role with the best talent. The placement fee is due within 30 days of the candidate&apos;s start date. All recruiters are background-checked and Bungee-certified.</p>
               </div>
             </div>
           </div>
