@@ -3159,14 +3159,16 @@ export default function ReferralDashboard({ onViewChange, currentView = "referra
           {/* Drop-up panel - Residual Income Referral Hub */}
           {showReferMenu && (
             <div className="absolute bottom-full left-0 right-0 mb-3 px-2">
-              <div className={`rounded-2xl border overflow-hidden shadow-2xl ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+              <div className={`rounded-2xl border overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)] ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
                 {/* Passive Income banner */}
-                <div className="relative overflow-hidden bg-gradient-to-r from-[#FF8C00] to-[#FFB347] px-4 py-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <TrendingUp className="w-5 h-5 text-white shrink-0" />
+                <div className="relative overflow-hidden bg-gradient-to-r from-[#FF8C00] to-[#FFB347] px-5 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-white/20 shrink-0">
+                      <TrendingUp className="w-5 h-5 text-white" />
+                    </span>
                     <div className="min-w-0">
                       <p className="text-sm font-extrabold text-white leading-tight">Your Network is Your Net Worth</p>
-                      <p className="text-[11px] font-medium text-white/90 leading-tight">Refer once, get paid for 18 months.</p>
+                      <p className="text-[11px] font-medium text-white/90 leading-tight">Refer once, earn recurring income for 18 months.</p>
                     </div>
                   </div>
                 </div>
@@ -3179,16 +3181,16 @@ export default function ReferralDashboard({ onViewChange, currentView = "referra
                   }}
                   className={`w-full flex items-center gap-4 p-4 text-left transition-colors ${isDarkMode ? 'hover:bg-gray-700/60' : 'hover:bg-gray-50'}`}
                 >
-                  <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-emerald-500/15 border-2 border-emerald-500">
-                    <UserPlus className="w-6 h-6 text-emerald-600" />
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-lg shadow-emerald-500/30">
+                    <UserPlus className="w-6 h-6 text-white" strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
                     <p className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Refer a User</p>
-                    <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Unlock lifetime residual earnings on every transaction.</p>
+                    <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Receive recurring income by bringing in new Bungee users.</p>
                   </div>
                 </button>
 
-                <div className={`h-px ${isDarkMode ? 'bg-gray-700' : 'bg-gray-100'}`} />
+                <div className={`h-px mx-4 ${isDarkMode ? 'bg-gray-700' : 'bg-gray-100'}`} />
 
                 {/* Refer a Business */}
                 <button
@@ -3198,57 +3200,57 @@ export default function ReferralDashboard({ onViewChange, currentView = "referra
                   }}
                   className={`w-full flex items-center gap-4 p-4 text-left transition-colors ${isDarkMode ? 'hover:bg-gray-700/60' : 'hover:bg-gray-50'}`}
                 >
-                  <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-[#FF8C00]/15 border-2 border-[#FF8C00]">
-                    <Building2 className="w-6 h-6 text-[#FF8C00]" />
+                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br from-[#FF8C00] to-[#E67E00] shadow-lg shadow-[#FF8C00]/30">
+                    <Briefcase className="w-6 h-6 text-white" strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
                     <p className={`text-sm font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Refer a Business</p>
-                    <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Build your empire with recurring commissions on every job posted.</p>
+                    <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>Build a steady revenue stream from every job they post.</p>
                   </div>
                 </button>
 
-                {/* Shared 18-month residual schedule */}
-                <div className={`px-4 py-3 ${isDarkMode ? 'bg-gray-900/50 border-t border-gray-700' : 'bg-gray-50 border-t border-gray-100'}`}>
-                  <p className={`text-[10px] font-bold uppercase tracking-wider mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                    Your 18-month residual payout
+                {/* Shared 18-month residual schedule — the visual anchor */}
+                <div className={`px-4 py-4 border-t ${isDarkMode ? 'bg-gray-900/40 border-gray-700' : 'bg-orange-50/70 border-gray-100'}`}>
+                  <p className={`text-[10px] font-bold uppercase tracking-wider mb-2.5 text-center ${isDarkMode ? 'text-gray-300' : 'text-[#B35E00]'}`}>
+                    Your 18-Month Payout Schedule
                   </p>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-2.5">
                     {RESIDUAL_TIERS.map((tier) => (
                       <div
                         key={tier.label}
-                        className={`rounded-lg px-2 py-2 text-center ${isDarkMode ? 'bg-gray-800' : 'bg-white border border-gray-200'}`}
+                        className={`rounded-2xl px-2 py-3 text-center shadow-sm ${isDarkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-orange-100'}`}
                       >
-                        <p className="text-base font-extrabold text-[#FF8C00] leading-none">
+                        <p className="text-xl font-extrabold text-[#FF8C00] leading-none">
                           {Math.round(tier.rate * 1000) / 10}%
                         </p>
-                        <p className={`text-[9px] mt-1 leading-tight ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <p className={`text-[9px] mt-1.5 leading-tight font-medium ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
                           {tier.label}
                         </p>
                       </div>
                     ))}
                   </div>
-                  <p className={`text-[10px] mt-2 text-center ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>
-                    Commission on the 30% service fee — same payout whether you refer a user or a business.
+                  <p className={`text-[10px] mt-3 text-center leading-relaxed ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>
+                    Commission based on 30% corporate service fee. Payouts active for 18 months per successful referral.
                   </p>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Recurring Revenue tab — neutral, professional styling */}
+          {/* Earnings tab — premium glow to feel high-end */}
           <button
             onClick={() => setShowReferMenu((prev) => !prev)}
             aria-expanded={showReferMenu}
-            className={`relative w-full flex items-center justify-center gap-2 rounded-xl border py-3.5 px-6 font-semibold transition-all active:scale-[0.99] ${
+            className={`relative w-full flex items-center justify-center gap-2 rounded-2xl border py-3.5 px-6 font-semibold transition-all active:scale-[0.99] animate-earnings-glow ${
               isDarkMode
-                ? 'bg-gray-800 border-gray-700 text-gray-100 hover:bg-gray-700/70 hover:border-gray-600'
-                : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'
+                ? 'bg-gray-800 border-emerald-700/50 text-gray-100 hover:bg-gray-700/70'
+                : 'bg-white border-emerald-200 text-gray-800 hover:bg-emerald-50/50'
             }`}
           >
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/15">
-              <Banknote className="w-4 h-4 text-emerald-600" />
+            <span className="flex items-center justify-center w-7 h-7 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-md shadow-emerald-500/30">
+              <Banknote className="w-4 h-4 text-white" strokeWidth={2.5} />
             </span>
-            <span className="text-sm"><span className="font-bold text-emerald-600">Recurring Cash</span> — Check Your Lifetime Earnings</span>
+            <span className="text-sm font-bold text-emerald-600">View My 18-Month Earnings</span>
             <ChevronUp className={`w-4 h-4 transition-transform text-gray-400 ${showReferMenu ? '' : 'rotate-180'}`} />
           </button>
         </div>
