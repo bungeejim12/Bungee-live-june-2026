@@ -547,7 +547,7 @@ function LoginContent() {
             <section className="relative flex min-h-[50vh] lg:min-h-[calc(100vh-73px)] flex-col justify-end overflow-hidden">
               <Image
                 src="/images/choose-business.png"
-                alt="Business team collaborating in a modern office"
+                alt="Experienced professional business owner in a modern office"
                 fill
                 priority
                 className="object-cover"
@@ -579,7 +579,7 @@ function LoginContent() {
             <section className="relative flex min-h-[50vh] lg:min-h-[calc(100vh-73px)] flex-col justify-end overflow-hidden">
               <Image
                 src="/images/choose-bungee.png"
-                alt="People connecting and sharing opportunities"
+                alt="Everyday people happily holding cash from their referral income"
                 fill
                 priority
                 className="object-cover"
