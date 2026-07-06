@@ -168,6 +168,20 @@
   animation: count-up 0.3s ease-out;
 }
 
+@keyframes earnings-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.18), 0 6px 18px -6px rgba(16, 185, 129, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.08), 0 8px 26px -6px rgba(16, 185, 129, 0.4);
+  }
+}
+
+.animate-earnings-glow {
+  animation: earnings-glow 3s ease-in-out infinite;
+}
+
 @keyframes shimmer {
   0% {
     background-position: 200% 0;

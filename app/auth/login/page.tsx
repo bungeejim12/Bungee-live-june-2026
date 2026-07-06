@@ -6,7 +6,7 @@ import { createClient, isSupabaseClientConfigured } from "@/lib/supabase/client"
 import { SupabaseConfigBanner } from "@/components/supabase-config-banner"
 import Link from "next/link"
 import Image from "next/image"
-import { Building2, Users, Loader2, Phone, Eye, EyeOff, ArrowRight, ArrowLeft, Check, Shield } from "lucide-react"
+import { Loader2, Phone, Eye, EyeOff, ArrowRight, ArrowLeft, Check, Shield, TrendingUp, Network } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -540,51 +540,82 @@ function LoginContent() {
           </div>
         </header>
 
-        <main className="flex-1 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
-            <h1 className="text-2xl font-bold text-[#0f172a] text-center mb-2">Demo Access</h1>
-            <p className="text-gray-600 text-center mb-6">Choose your experience</p>
+        <main className="flex-1 flex flex-col">
+          {/* Two immersive worlds — stacked on mobile, side-by-side on desktop */}
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2">
+            {/* ZONE 1 — BUSINESS: The Growth Suite (deep navy / slate) */}
+            <section className="relative flex min-h-[50vh] lg:min-h-[calc(100vh-73px)] flex-col justify-end overflow-hidden">
+              <Image
+                src="/images/choose-business.png"
+                alt="Experienced professional business owner in a modern office"
+                fill
+                priority
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/85 to-slate-900/40" />
 
-            <div className="space-y-4">
-              <button
-                type="button"
-                onClick={() => handleDemoAccess('business')}
-                className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-gray-200 hover:border-[#FF8C00] hover:bg-[#FF8C00]/5 transition-all"
-              >
-                <div className="w-12 h-12 rounded-xl bg-[#FF8C00]/10 flex items-center justify-center">
-                  <Building2 className="h-6 w-6 text-[#FF8C00]" />
-                </div>
-                <div className="text-left">
-                  <h3 className="font-semibold text-[#0f172a]">Business Dashboard</h3>
-                  <p className="text-sm text-gray-600">Explore hiring features</p>
-                </div>
-                <ArrowRight className="h-5 w-5 ml-auto text-gray-400" />
-              </button>
+              <div className="relative z-10 flex flex-col items-start gap-5 p-8 md:p-12 lg:p-14">
+                <span className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white shadow-lg">
+                  <TrendingUp className="h-4 w-4" />
+                  The Growth Suite
+                </span>
+                <h2 className="font-sans text-3xl md:text-4xl font-extrabold tracking-tight text-white text-balance">
+                  For Business Owners
+                </h2>
+                <p className="max-w-md text-base md:text-lg leading-relaxed text-slate-200 text-pretty">
+                  Post jobs, hire talent, and manage your products and services with ease.
+                </p>
+                <Button
+                  onClick={() => handleDemoAccess('business')}
+                  className="mt-2 h-12 rounded-xl bg-blue-600 px-7 text-base font-bold text-white shadow-xl shadow-blue-900/40 transition-all hover:bg-blue-500 active:scale-[0.98]"
+                >
+                  Enter Business Suite
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </div>
+            </section>
 
-              <button
-                type="button"
-                onClick={() => handleDemoAccess('bungee')}
-                className="w-full flex items-center gap-4 p-4 rounded-xl border-2 border-gray-200 hover:border-[#FF8C00] hover:bg-[#FF8C00]/5 transition-all"
-              >
-                <div className="w-12 h-12 rounded-xl bg-[#FF8C00]/10 flex items-center justify-center">
-                  <Users className="h-6 w-6 text-[#FF8C00]" />
-                </div>
-                <div className="text-left">
-                  <h3 className="font-semibold text-[#0f172a]">Bungee Dashboard</h3>
-                  <p className="text-sm text-gray-600">Explore worker features</p>
-                </div>
-                <ArrowRight className="h-5 w-5 ml-auto text-gray-400" />
-              </button>
-            </div>
+            {/* ZONE 2 — BUNGEE: The Referral Network (vibrant orange / white) */}
+            <section className="relative flex min-h-[50vh] lg:min-h-[calc(100vh-73px)] flex-col justify-end overflow-hidden">
+              <Image
+                src="/images/choose-bungee.png"
+                alt="Everyday people happily holding cash from their referral income"
+                fill
+                priority
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#7a3e00] via-[#b35e00]/85 to-[#FF8C00]/30" />
 
-            <div className="mt-6 pt-6 border-t border-gray-200 text-center">
-              <button
-                onClick={() => setMode('login')}
-                className="text-[#FF8C00] hover:text-[#E67E00] font-medium transition-colors"
-              >
-                Sign in with your account
-              </button>
-            </div>
+              <div className="relative z-10 flex flex-col items-start gap-5 p-8 md:p-12 lg:p-14">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#E67E00] shadow-lg">
+                  <Network className="h-4 w-4" />
+                  The Referral Network
+                </span>
+                <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white text-balance">
+                  For Bungees
+                </h2>
+                <p className="max-w-md text-base md:text-lg leading-relaxed text-orange-50 text-pretty">
+                  Your network is your net worth. Refer, earn, and build your residual income legacy.
+                </p>
+                <Button
+                  onClick={() => handleDemoAccess('bungee')}
+                  className="mt-2 h-12 rounded-xl bg-[#FF8C00] px-7 text-base font-bold text-white shadow-xl shadow-orange-900/40 transition-all hover:bg-[#E67E00] active:scale-[0.98]"
+                >
+                  Start Earning
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </div>
+            </section>
+          </div>
+
+          {/* Sign-in footer */}
+          <div className="bg-white border-t border-gray-200 py-5 text-center">
+            <button
+              onClick={() => setMode('login')}
+              className="text-[#FF8C00] hover:text-[#E67E00] font-semibold transition-colors"
+            >
+              Sign in with your account
+            </button>
           </div>
         </main>
       </div>
