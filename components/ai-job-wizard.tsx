@@ -28,11 +28,21 @@ import {
   AlertCircle,
   UserCheck,
   Check,
+  ShieldCheck,
+  Plus,
+  X,
 } from "lucide-react"
 
 interface BusinessContext {
   businessName?: string | null
   location?: string | null
+}
+
+export interface ScreeningQuestion {
+  id: number
+  question: string
+  /** The answer a qualified candidate should give. */
+  expectedAnswer: "yes" | "no"
 }
 
 export interface CreatedJobOrder {
@@ -43,6 +53,10 @@ export interface CreatedJobOrder {
   summary: string
   bounty: string
   sendToProRecruiters: boolean
+  /** Pre-qualifying yes/no screening questions the owner set. */
+  screeningQuestions: ScreeningQuestion[]
+  /** Minimum % of screening questions a candidate must answer correctly to advance. */
+  screeningPassRate: number
 }
 
 interface AiJobWizardProps {
@@ -108,6 +122,12 @@ export default function AiJobWizard({ onClose, business, isDemo, onJobOrderCreat
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState("")
   const [sendToProRecruiters, setSendToProRecruiters] = useState(false)
+  // Bungee Spam Guard — pre-qualifying yes/no screening questions the owner self-lists.
+  const [screeningQuestions, setScreeningQuestions] = useState<ScreeningQuestion[]>([
+    { id: 1, question: "Do you have reliable transportation to commute to work?", expectedAnswer: "yes" },
+    { id: 2, question: "Are you authorized to work in the United States?", expectedAnswer: "yes" },
+  ])
+  const [screeningPassRate, setScreeningPassRate] = useState(85)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   // Keep the transcript scrolled to the latest message.
@@ -207,6 +227,9 @@ export default function AiJobWizard({ onClose, business, isDemo, onJobOrderCreat
     setSaving(true)
     setSaveError("")
 
+    // Drop blank rows before saving.
+    const cleanedQuestions = screeningQuestions.filter((q) => q.question.trim().length > 0)
+
     const createdOrder: CreatedJobOrder = {
       title: summary.title,
       compensation: summary.compensation,
@@ -215,6 +238,8 @@ export default function AiJobWizard({ onClose, business, isDemo, onJobOrderCreat
       summary: summary.summary,
       bounty: answers.bounty,
       sendToProRecruiters,
+      screeningQuestions: cleanedQuestions,
+      screeningPassRate,
     }
 
     // In demo mode there's no authenticated business, so skip the DB write.
@@ -240,6 +265,8 @@ export default function AiJobWizard({ onClose, business, isDemo, onJobOrderCreat
       bountyTrigger: "Successful hire",
       summary: summary.summary,
       sendToProRecruiters,
+      screeningQuestions: cleanedQuestions,
+      screeningPassRate,
     })
     setSaving(false)
     if (res.success) {
@@ -347,6 +374,146 @@ export default function AiJobWizard({ onClose, business, isDemo, onJobOrderCreat
                 </li>
               ))}
             </ul>
+          </div>
+        </div>
+
+        {/* Bungee Spam Guard — self-listed pre-qualifying screening questions */}
+        <div className="mt-5 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="size-9 rounded-xl bg-gray-900 dark:bg-gray-700 flex items-center justify-center shrink-0">
+              <ShieldCheck className="size-5 text-white" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-gray-900 dark:text-white">Screening Questionnaire</h4>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                Yes/No questions candidates must answer to pre-qualify
+              </p>
+            </div>
+          </div>
+
+          {/* Question rows */}
+          <div className="space-y-2 mb-3">
+            {screeningQuestions.map((q, index) => (
+              <div
+                key={q.id}
+                className="flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600"
+              >
+                <Input
+                  value={q.question}
+                  onChange={(e) => {
+                    const updated = [...screeningQuestions]
+                    updated[index] = { ...updated[index], question: e.target.value }
+                    setScreeningQuestions(updated)
+                  }}
+                  placeholder="Enter a yes/no question..."
+                  className="h-8 flex-1 text-xs border-0 bg-transparent focus-visible:ring-0 p-0 text-gray-900 dark:text-white placeholder:text-gray-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const updated = [...screeningQuestions]
+                    updated[index] = {
+                      ...updated[index],
+                      expectedAnswer: q.expectedAnswer === "yes" ? "no" : "yes",
+                    }
+                    setScreeningQuestions(updated)
+                  }}
+                  className={`px-2 py-1 rounded-md text-[10px] font-bold transition-colors ${
+                    q.expectedAnswer === "yes"
+                      ? "bg-emerald-500/15 text-emerald-600 border border-emerald-500/30"
+                      : "bg-red-500/15 text-red-600 border border-red-500/30"
+                  }`}
+                  aria-label="Toggle expected answer"
+                >
+                  {q.expectedAnswer === "yes" ? "YES" : "NO"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreeningQuestions(screeningQuestions.filter((_, i) => i !== index))}
+                  className="p-1 rounded-md text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                  aria-label="Remove question"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Add a blank question */}
+          <button
+            type="button"
+            onClick={() =>
+              setScreeningQuestions([
+                ...screeningQuestions,
+                { id: Math.max(0, ...screeningQuestions.map((q) => q.id)) + 1, question: "", expectedAnswer: "yes" },
+              ])
+            }
+            className="w-full p-2 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-xs font-medium hover:border-[#FF8C00] hover:text-[#FF8C00] transition-colors flex items-center justify-center gap-1"
+          >
+            <Plus className="size-3.5" />
+            Add Screening Question
+          </button>
+
+          {/* Quick-add suggestions */}
+          <div className="mt-2 flex flex-wrap items-center gap-1">
+            <span className="text-[10px] text-gray-400">Quick add:</span>
+            {[
+              { q: "Can you pass a background check?", a: "yes" as const },
+              { q: "Are you available to start within 2 weeks?", a: "yes" as const },
+              { q: "Do you have a valid driver's license?", a: "yes" as const },
+            ].map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() =>
+                  setScreeningQuestions([
+                    ...screeningQuestions,
+                    { id: Math.max(0, ...screeningQuestions.map((q) => q.id)) + 1, question: s.q, expectedAnswer: s.a },
+                  ])
+                }
+                className="px-2 py-0.5 rounded-full bg-gray-900/5 dark:bg-white/10 border border-gray-300 dark:border-gray-600 text-[10px] text-gray-700 dark:text-gray-200 hover:bg-[#FF8C00]/10 hover:border-[#FF8C00]/40 transition-colors"
+              >
+                + {s.q.length > 28 ? s.q.slice(0, 28) + "…" : s.q}
+              </button>
+            ))}
+          </div>
+
+          {/* Pass rate threshold */}
+          <div className="mt-3 p-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <p className="text-xs font-semibold text-gray-900 dark:text-white">Pass Rate to Advance</p>
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                  Minimum % answered correctly to move forward
+                </p>
+              </div>
+              <span className="text-2xl font-extrabold text-[#FF8C00]">{screeningPassRate}%</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={screeningPassRate}
+              onChange={(e) => setScreeningPassRate(Number(e.target.value))}
+              className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-[#FF8C00]"
+            />
+            <div className="flex justify-between mt-2">
+              {[50, 75, 85, 100].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setScreeningPassRate(preset)}
+                  className={`px-2.5 py-0.5 rounded-md text-[10px] font-semibold transition-colors ${
+                    screeningPassRate === preset
+                      ? "bg-[#FF8C00] text-white"
+                      : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                  }`}
+                >
+                  {preset}%
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

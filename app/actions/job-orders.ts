@@ -15,6 +15,10 @@ export interface CreateJobOrderInput {
   summary?: string
   /** When true, the order is also routed to the Pro-Bungee recruiter desk. */
   sendToProRecruiters?: boolean
+  /** Pre-qualifying yes/no screening questions [{ id, question, expectedAnswer }]. */
+  screeningQuestions?: { id: number; question: string; expectedAnswer: "yes" | "no" }[]
+  /** Minimum % of screening questions a candidate must answer correctly to advance. */
+  screeningPassRate?: number
 }
 
 export interface CreateJobOrderResult {
@@ -59,29 +63,44 @@ export async function createJobOrder(input: CreateJobOrderInput): Promise<Create
     return { success: false, error: "A role title is required." }
   }
 
-  const { data, error } = await supabase
+  const baseRow = {
+    business_id: user.id,
+    title: input.title.trim(),
+    employment_type: input.employmentType?.trim() || null,
+    work_model: input.workModel?.trim() || null,
+    location: input.location?.trim() || null,
+    compensation: input.compensation?.trim() || null,
+    requirements: input.requirements?.trim() || null,
+    selling_points: input.sellingPoints?.trim() || null,
+    bounty_amount: typeof input.bountyAmount === "number" ? input.bountyAmount : null,
+    bounty_trigger: input.bountyTrigger?.trim() || null,
+    summary: input.summary?.trim() || null,
+    status: "active",
+    send_to_pro_recruiters: input.sendToProRecruiters ?? false,
+    pro_recruiter_status: input.sendToProRecruiters ? "requested" : null,
+  }
+
+  // Screening data lives in additive columns (screening_questions, screening_pass_rate).
+  const screeningRow = {
+    screening_questions: (input.screeningQuestions ?? []).filter((q) => q.question?.trim()),
+    screening_pass_rate: typeof input.screeningPassRate === "number" ? input.screeningPassRate : 85,
+  }
+
+  // Try with screening columns first; if the migration hasn't landed yet, fall back
+  // to the base row so job creation never breaks.
+  let { data, error } = await supabase
     .from("job_orders")
-    .insert({
-      business_id: user.id,
-      title: input.title.trim(),
-      employment_type: input.employmentType?.trim() || null,
-      work_model: input.workModel?.trim() || null,
-      location: input.location?.trim() || null,
-      compensation: input.compensation?.trim() || null,
-      requirements: input.requirements?.trim() || null,
-      selling_points: input.sellingPoints?.trim() || null,
-      bounty_amount: typeof input.bountyAmount === "number" ? input.bountyAmount : null,
-      bounty_trigger: input.bountyTrigger?.trim() || null,
-      summary: input.summary?.trim() || null,
-      status: "active",
-      send_to_pro_recruiters: input.sendToProRecruiters ?? false,
-      pro_recruiter_status: input.sendToProRecruiters ? "requested" : null,
-    })
+    .insert({ ...baseRow, ...screeningRow })
     .select("id")
     .single()
 
-  if (error) {
-    console.error("[v0] createJobOrder error:", error.message)
+  if (error && /screening_questions|screening_pass_rate|column/i.test(error.message)) {
+    console.warn("[v0] createJobOrder: screening columns missing, saving without them.")
+    ;({ data, error } = await supabase.from("job_orders").insert(baseRow).select("id").single())
+  }
+
+  if (error || !data) {
+    console.error("[v0] createJobOrder error:", error?.message)
     return { success: false, error: "Failed to save the job order. Please try again." }
   }
 
