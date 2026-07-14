@@ -68,24 +68,32 @@ interface LedgerContact {
   phone: string
   network: string
   source: string
+  city: string
+  industry: string
   converted: boolean
   lastActive: string
+  joinedDate: string
+  referrals: number
+  lifetimeValue: number
 }
 
 // The Cloud Vault — unified identity ledger across all onboarded networks
 const LEDGER_CONTACTS: LedgerContact[] = [
-  { id: 1, name: 'Robert Anderson', email: 'r.anderson@gmail.com', phone: '+1 (415) 555-0142', network: 'ABC Company', source: 'Salesforce CRM', converted: false, lastActive: '3 days ago' },
-  { id: 2, name: 'Maria Garcia', email: 'maria.g@outlook.com', phone: '+1 (312) 555-0198', network: 'Elite Pest Control', source: 'HubSpot', converted: true, lastActive: '1 hour ago' },
-  { id: 3, name: 'James Wilson', email: 'jwilson@yahoo.com', phone: '+1 (206) 555-0177', network: 'Paramount Remodeling', source: 'LinkedIn Import', converted: false, lastActive: '1 week ago' },
-  { id: 4, name: 'Patricia Moore', email: 'p.moore@gmail.com', phone: '+1 (702) 555-0163', network: 'Sunshine Plumbing', source: 'CSV Upload', converted: false, lastActive: '5 days ago' },
-  { id: 5, name: 'Michael Taylor', email: 'm.taylor@icloud.com', phone: '+1 (305) 555-0119', network: 'First Coast HVAC', source: 'Salesforce CRM', converted: true, lastActive: '2 hours ago' },
-  { id: 6, name: 'Jennifer Thomas', email: 'jen.thomas@gmail.com', phone: '+1 (617) 555-0155', network: 'ABC Company', source: 'Google Contacts', converted: false, lastActive: '12 hours ago' },
-  { id: 7, name: 'William Jackson', email: 'wjackson@proton.me', phone: '+1 (503) 555-0188', network: 'Elite Pest Control', source: 'HubSpot', converted: false, lastActive: '4 days ago' },
-  { id: 8, name: 'Linda Martinez', email: 'linda.m@gmail.com', phone: '+1 (480) 555-0134', network: 'Paramount Remodeling', source: 'LinkedIn Import', converted: true, lastActive: '30 min ago' },
-  { id: 9, name: 'David White', email: 'dwhite@outlook.com', phone: '+1 (858) 555-0171', network: 'Sunshine Plumbing', source: 'CSV Upload', converted: false, lastActive: '2 weeks ago' },
-  { id: 10, name: 'Barbara Harris', email: 'b.harris@gmail.com', phone: '+1 (612) 555-0146', network: 'First Coast HVAC', source: 'Google Contacts', converted: false, lastActive: '6 days ago' },
-  { id: 11, name: 'Richard Clark', email: 'rclark@yahoo.com', phone: '+1 (720) 555-0192', network: 'ABC Company', source: 'Salesforce CRM', converted: false, lastActive: '3 hours ago' },
-  { id: 12, name: 'Susan Lewis', email: 'susan.lewis@icloud.com', phone: '+1 (404) 555-0128', network: 'Elite Pest Control', source: 'HubSpot', converted: true, lastActive: '45 min ago' },
+  { id: 1, name: 'Robert Anderson', email: 'r.anderson@gmail.com', phone: '+1 (415) 555-0142', network: 'ABC Company', source: 'Salesforce CRM', city: 'San Francisco, CA', industry: 'HVAC', converted: false, lastActive: '3 days ago', joinedDate: 'Jan 12, 2026', referrals: 0, lifetimeValue: 0 },
+  { id: 2, name: 'Maria Garcia', email: 'maria.g@outlook.com', phone: '+1 (312) 555-0198', network: 'Elite Pest Control', source: 'HubSpot', city: 'Chicago, IL', industry: 'Pest Control', converted: true, lastActive: '1 hour ago', joinedDate: 'Feb 03, 2026', referrals: 14, lifetimeValue: 2340 },
+  { id: 3, name: 'James Wilson', email: 'jwilson@yahoo.com', phone: '+1 (206) 555-0177', network: 'Paramount Remodeling', source: 'LinkedIn Import', city: 'Seattle, WA', industry: 'Remodeling', converted: false, lastActive: '1 week ago', joinedDate: 'Dec 28, 2025', referrals: 0, lifetimeValue: 0 },
+  { id: 4, name: 'Patricia Moore', email: 'p.moore@gmail.com', phone: '+1 (702) 555-0163', network: 'Sunshine Plumbing', source: 'CSV Upload', city: 'Las Vegas, NV', industry: 'Plumbing', converted: false, lastActive: '5 days ago', joinedDate: 'Jan 22, 2026', referrals: 0, lifetimeValue: 0 },
+  { id: 5, name: 'Michael Taylor', email: 'm.taylor@icloud.com', phone: '+1 (305) 555-0119', network: 'First Coast HVAC', source: 'Salesforce CRM', city: 'Miami, FL', industry: 'HVAC', converted: true, lastActive: '2 hours ago', joinedDate: 'Nov 15, 2025', referrals: 22, lifetimeValue: 4180 },
+  { id: 6, name: 'Jennifer Thomas', email: 'jen.thomas@gmail.com', phone: '+1 (617) 555-0155', network: 'ABC Company', source: 'Google Contacts', city: 'Boston, MA', industry: 'HVAC', converted: false, lastActive: '12 hours ago', joinedDate: 'Feb 10, 2026', referrals: 0, lifetimeValue: 0 },
+  { id: 7, name: 'William Jackson', email: 'wjackson@proton.me', phone: '+1 (503) 555-0188', network: 'Elite Pest Control', source: 'HubSpot', city: 'Portland, OR', industry: 'Pest Control', converted: false, lastActive: '4 days ago', joinedDate: 'Jan 05, 2026', referrals: 0, lifetimeValue: 0 },
+  { id: 8, name: 'Linda Martinez', email: 'linda.m@gmail.com', phone: '+1 (480) 555-0134', network: 'Paramount Remodeling', source: 'LinkedIn Import', city: 'Phoenix, AZ', industry: 'Remodeling', converted: true, lastActive: '30 min ago', joinedDate: 'Oct 30, 2025', referrals: 31, lifetimeValue: 6720 },
+  { id: 9, name: 'David White', email: 'dwhite@outlook.com', phone: '+1 (858) 555-0171', network: 'Sunshine Plumbing', source: 'CSV Upload', city: 'San Diego, CA', industry: 'Plumbing', converted: false, lastActive: '2 weeks ago', joinedDate: 'Dec 12, 2025', referrals: 0, lifetimeValue: 0 },
+  { id: 10, name: 'Barbara Harris', email: 'b.harris@gmail.com', phone: '+1 (612) 555-0146', network: 'First Coast HVAC', source: 'Google Contacts', city: 'Minneapolis, MN', industry: 'HVAC', converted: false, lastActive: '6 days ago', joinedDate: 'Jan 18, 2026', referrals: 0, lifetimeValue: 0 },
+  { id: 11, name: 'Richard Clark', email: 'rclark@yahoo.com', phone: '+1 (720) 555-0192', network: 'ABC Company', source: 'Salesforce CRM', city: 'Denver, CO', industry: 'Roofing', converted: false, lastActive: '3 hours ago', joinedDate: 'Feb 08, 2026', referrals: 0, lifetimeValue: 0 },
+  { id: 12, name: 'Susan Lewis', email: 'susan.lewis@icloud.com', phone: '+1 (404) 555-0128', network: 'Elite Pest Control', source: 'HubSpot', city: 'Atlanta, GA', industry: 'Pest Control', converted: true, lastActive: '45 min ago', joinedDate: 'Nov 02, 2025', referrals: 18, lifetimeValue: 3560 },
+  { id: 13, name: 'Thomas Walker', email: 't.walker@gmail.com', phone: '+1 (214) 555-0210', network: 'Lone Star Roofing', source: 'Salesforce CRM', city: 'Dallas, TX', industry: 'Roofing', converted: true, lastActive: '5 hours ago', joinedDate: 'Sep 20, 2025', referrals: 27, lifetimeValue: 5210 },
+  { id: 14, name: 'Nancy Young', email: 'nancy.young@outlook.com', phone: '+1 (615) 555-0233', network: 'Music City Electric', source: 'CSV Upload', city: 'Nashville, TN', industry: 'Electrical', converted: false, lastActive: '1 day ago', joinedDate: 'Jan 30, 2026', referrals: 0, lifetimeValue: 0 },
+  { id: 15, name: 'Christopher King', email: 'c.king@icloud.com', phone: '+1 (503) 555-0244', network: 'Rose City Plumbing', source: 'HubSpot', city: 'Portland, OR', industry: 'Plumbing', converted: true, lastActive: '20 min ago', joinedDate: 'Oct 11, 2025', referrals: 12, lifetimeValue: 1980 },
 ]
 
 export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashboardProps) {
@@ -103,6 +111,10 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
   // Identity Ledger (Cloud Vault) + Blitz Campaign state
   const [contactSearch, setContactSearch] = useState('')
   const [contactFilter, setContactFilter] = useState<'all' | 'converted' | 'unconverted'>('all')
+  const [cityFilter, setCityFilter] = useState('all')
+  const [industryFilter, setIndustryFilter] = useState('all')
+  const [sortBy, setSortBy] = useState<'name' | 'city' | 'industry' | 'referrals' | 'value'>('name')
+  const [openContact, setOpenContact] = useState<LedgerContact | null>(null)
   const [selectedContacts, setSelectedContacts] = useState<number[]>([])
   const [blitzOpen, setBlitzOpen] = useState(false)
   const [blitzChannel, setBlitzChannel] = useState<'email' | 'sms'>('email')
@@ -186,17 +198,37 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
     return act.type === filter
   })
 
+  const cityOptions = Array.from(new Set(LEDGER_CONTACTS.map((c) => c.city))).sort()
+  const industryOptions = Array.from(new Set(LEDGER_CONTACTS.map((c) => c.industry))).sort()
+
   const filteredContacts = LEDGER_CONTACTS.filter((c) => {
     const q = contactSearch.toLowerCase()
     const matchesSearch =
       c.name.toLowerCase().includes(q) ||
       c.email.toLowerCase().includes(q) ||
-      c.network.toLowerCase().includes(q)
+      c.network.toLowerCase().includes(q) ||
+      c.city.toLowerCase().includes(q) ||
+      c.industry.toLowerCase().includes(q)
     const matchesFilter =
       contactFilter === 'all' ||
       (contactFilter === 'converted' && c.converted) ||
       (contactFilter === 'unconverted' && !c.converted)
-    return matchesSearch && matchesFilter
+    const matchesCity = cityFilter === 'all' || c.city === cityFilter
+    const matchesIndustry = industryFilter === 'all' || c.industry === industryFilter
+    return matchesSearch && matchesFilter && matchesCity && matchesIndustry
+  }).sort((a, b) => {
+    switch (sortBy) {
+      case 'city':
+        return a.city.localeCompare(b.city)
+      case 'industry':
+        return a.industry.localeCompare(b.industry)
+      case 'referrals':
+        return b.referrals - a.referrals
+      case 'value':
+        return b.lifetimeValue - a.lifetimeValue
+      default:
+        return a.name.localeCompare(b.name)
+    }
   })
 
   const totalContacts = LEDGER_CONTACTS.length
@@ -901,6 +933,68 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
               </button>
             </div>
 
+            {/* Quick sort / filter by city + industry */}
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-4">
+              <div className="flex flex-col gap-1 flex-1 min-w-[160px]">
+                <label className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#555555' }}>City</label>
+                <select
+                  value={cityFilter}
+                  onChange={(e) => setCityFilter(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-lg text-sm outline-none cursor-pointer"
+                  style={{ backgroundColor: '#111111', border: '1px solid #222222', color: '#FFFFFF' }}
+                >
+                  <option value="all">All Cities</option>
+                  {cityOptions.map((city) => (
+                    <option key={city} value={city}>{city}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1 flex-1 min-w-[160px]">
+                <label className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#555555' }}>Industry</label>
+                <select
+                  value={industryFilter}
+                  onChange={(e) => setIndustryFilter(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-lg text-sm outline-none cursor-pointer"
+                  style={{ backgroundColor: '#111111', border: '1px solid #222222', color: '#FFFFFF' }}
+                >
+                  <option value="all">All Industries</option>
+                  {industryOptions.map((ind) => (
+                    <option key={ind} value={ind}>{ind}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-1 flex-1 min-w-[160px]">
+                <label className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#555555' }}>Sort By</label>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  className="w-full px-3 py-2.5 rounded-lg text-sm outline-none cursor-pointer"
+                  style={{ backgroundColor: '#111111', border: '1px solid #222222', color: '#FFFFFF' }}
+                >
+                  <option value="name">Name (A-Z)</option>
+                  <option value="city">City (A-Z)</option>
+                  <option value="industry">Industry (A-Z)</option>
+                  <option value="referrals">Referrals (High-Low)</option>
+                  <option value="value">Lifetime Value (High-Low)</option>
+                </select>
+              </div>
+              {(cityFilter !== 'all' || industryFilter !== 'all') && (
+                <div className="flex flex-col justify-end">
+                  <button
+                    onClick={() => { setCityFilter('all'); setIndustryFilter('all') }}
+                    className="px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-colors"
+                    style={{ backgroundColor: '#0A0A0A', color: '#888888', border: '1px solid #222222' }}
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <p className="text-xs mb-3" style={{ color: '#555555' }}>
+              Showing <span className="font-bold" style={{ color: '#FF6B00' }}>{filteredContacts.length}</span> of {totalContacts} identities
+            </p>
+
             {/* Contacts Table */}
             <div className="rounded-xl overflow-hidden" style={{ backgroundColor: '#111111', border: '1px solid #1A1A1A', boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
               <div className="overflow-x-auto">
@@ -917,16 +1011,22 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
                         />
                       </th>
                       <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider" style={{ color: '#555555' }}>Contact</th>
-                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden md:table-cell" style={{ color: '#555555' }}>Network</th>
-                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden lg:table-cell" style={{ color: '#555555' }}>Source</th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden md:table-cell" style={{ color: '#555555' }}>City</th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden lg:table-cell" style={{ color: '#555555' }}>Industry</th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden xl:table-cell" style={{ color: '#555555' }}>Network</th>
                       <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider" style={{ color: '#555555' }}>Status</th>
-                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden sm:table-cell" style={{ color: '#555555' }}>Last Active</th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider text-right" style={{ color: '#555555' }}>Open</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredContacts.map((c) => (
-                      <tr key={c.id} style={{ borderBottom: '1px solid #1A1A1A' }} className="hover:bg-[#151515] transition-colors">
-                        <td className="px-5 py-4">
+                      <tr
+                        key={c.id}
+                        onClick={() => setOpenContact(c)}
+                        style={{ borderBottom: '1px solid #1A1A1A' }}
+                        className="hover:bg-[#151515] transition-colors cursor-pointer"
+                      >
+                        <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
                           <input
                             type="checkbox"
                             checked={selectedContacts.includes(c.id)}
@@ -946,12 +1046,13 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
                             </div>
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-sm hidden md:table-cell" style={{ color: '#999999' }}>{c.network}</td>
+                        <td className="px-5 py-4 text-sm hidden md:table-cell" style={{ color: '#999999' }}>{c.city}</td>
                         <td className="px-5 py-4 hidden lg:table-cell">
-                          <span className="px-3 py-1.5 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#CCCCCC', border: '1px solid rgba(255,255,255,0.1)' }}>
-                            {c.source}
+                          <span className="px-3 py-1.5 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(255,107,0,0.1)', color: '#FF8C00', border: '1px solid rgba(255,107,0,0.25)' }}>
+                            {c.industry}
                           </span>
                         </td>
+                        <td className="px-5 py-4 text-sm hidden xl:table-cell" style={{ color: '#999999' }}>{c.network}</td>
                         <td className="px-5 py-4">
                           {c.converted ? (
                             <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', border: '1px solid rgba(16,185,129,0.3)' }}>
@@ -963,12 +1064,16 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-4 text-sm hidden sm:table-cell" style={{ color: '#555555' }}>{c.lastActive}</td>
+                        <td className="px-5 py-4 text-right">
+                          <span className="inline-flex items-center justify-center size-8 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                            <Eye className="size-4" style={{ color: '#888888' }} />
+                          </span>
+                        </td>
                       </tr>
                     ))}
                     {filteredContacts.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-5 py-12 text-center text-sm" style={{ color: '#555555' }}>
+                        <td colSpan={7} className="px-5 py-12 text-center text-sm" style={{ color: '#555555' }}>
                           No contacts match your search.
                         </td>
                       </tr>
@@ -979,6 +1084,117 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
             </div>
           </div>
         </>
+      )}
+
+      {/* === IDENTITY DETAIL MODAL === */}
+      {openContact && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}
+          onClick={() => setOpenContact(null)}
+        >
+          <div
+            className="w-full max-w-xl rounded-xl overflow-hidden"
+            style={{ backgroundColor: '#111111', border: '1px solid #222222', boxShadow: '0 20px 60px rgba(0,0,0,0.6)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-6 relative" style={{ borderBottom: '1px solid #1A1A1A' }}>
+              <div className="absolute top-0 left-0 w-full h-1" style={{ background: 'linear-gradient(90deg, #FF6B00, #FF8C00)' }} />
+              <button
+                onClick={() => setOpenContact(null)}
+                className="absolute top-5 right-5 flex items-center justify-center size-8 rounded-lg transition-colors"
+                style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
+                aria-label="Close"
+              >
+                <X className="size-4" style={{ color: '#888888' }} />
+              </button>
+              <div className="flex items-center gap-4">
+                <div className="size-14 rounded-full flex items-center justify-center text-lg font-black text-white" style={{ backgroundColor: '#222222' }}>
+                  {openContact.name.split(' ').map((n) => n[0]).join('')}
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-white">{openContact.name}</h3>
+                  <div className="flex items-center gap-2 mt-1">
+                    {openContact.converted ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', border: '1px solid rgba(16,185,129,0.3)' }}>
+                        <CheckCircle className="size-3" /> Active Bungee
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#888888', border: '1px solid rgba(255,255,255,0.1)' }}>
+                        <XCircle className="size-3" /> Prospect
+                      </span>
+                    )}
+                    <span className="px-2.5 py-1 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(255,107,0,0.1)', color: '#FF8C00', border: '1px solid rgba(255,107,0,0.25)' }}>
+                      {openContact.industry}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="p-6 space-y-5">
+              {/* Converted stats */}
+              {openContact.converted && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="px-4 py-3 rounded-lg" style={{ backgroundColor: '#0A0A0A', border: '1px solid #1A1A1A' }}>
+                    <p className="text-2xl font-black" style={{ color: '#FF6B00' }}>{openContact.referrals}</p>
+                    <p className="text-[10px] uppercase tracking-wider" style={{ color: '#666666' }}>Total Referrals</p>
+                  </div>
+                  <div className="px-4 py-3 rounded-lg" style={{ backgroundColor: '#0A0A0A', border: '1px solid #1A1A1A' }}>
+                    <p className="text-2xl font-black" style={{ color: '#10B981' }}>${openContact.lifetimeValue.toLocaleString()}</p>
+                    <p className="text-[10px] uppercase tracking-wider" style={{ color: '#666666' }}>Lifetime Value</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Detail rows */}
+              <div className="space-y-1">
+                {[
+                  { icon: Mail, label: 'Email', value: openContact.email },
+                  { icon: MessageSquare, label: 'Phone', value: openContact.phone },
+                  { icon: Building2, label: 'Network', value: openContact.network },
+                  { icon: Database, label: 'City', value: openContact.city },
+                  { icon: Activity, label: 'Industry', value: openContact.industry },
+                  { icon: Users, label: 'Data Source', value: openContact.source },
+                  { icon: Clock, label: 'Joined', value: openContact.joinedDate },
+                  { icon: Clock, label: 'Last Active', value: openContact.lastActive },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between py-2.5" style={{ borderBottom: '1px solid #1A1A1A' }}>
+                    <div className="flex items-center gap-2">
+                      <row.icon className="size-4" style={{ color: '#555555' }} />
+                      <span className="text-xs uppercase tracking-wider font-bold" style={{ color: '#666666' }}>{row.label}</span>
+                    </div>
+                    <span className="text-sm font-medium text-white">{row.value}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2 pt-1">
+                <button
+                  onClick={() => {
+                    setSelectedContacts([openContact.id])
+                    setOpenContact(null)
+                    setBlitzOpen(true)
+                  }}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-bold uppercase tracking-wide"
+                  style={{ backgroundColor: '#FF6B00', color: '#FFFFFF' }}
+                >
+                  <Zap className="size-4" /> Send Campaign
+                </button>
+                <button
+                  onClick={() => setOpenContact(null)}
+                  className="px-4 py-3 rounded-lg text-sm font-bold uppercase tracking-wide"
+                  style={{ backgroundColor: '#0A0A0A', color: '#888888', border: '1px solid #222222' }}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* === BLITZ CAMPAIGN MODAL === */}
