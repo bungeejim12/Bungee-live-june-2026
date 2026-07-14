@@ -20,7 +20,14 @@ import {
   TrendingUp,
   Building2,
   UserCheck,
-  Ban
+  Ban,
+  Database,
+  Fingerprint,
+  Mail,
+  MessageSquare,
+  Send,
+  Search,
+  LayoutDashboard
 } from 'lucide-react'
 
 interface CorporateAdminDashboardProps {
@@ -54,6 +61,33 @@ interface FlaggedItem {
   trustScore?: number
 }
 
+interface LedgerContact {
+  id: number
+  name: string
+  email: string
+  phone: string
+  network: string
+  source: string
+  converted: boolean
+  lastActive: string
+}
+
+// The Cloud Vault — unified identity ledger across all onboarded networks
+const LEDGER_CONTACTS: LedgerContact[] = [
+  { id: 1, name: 'Robert Anderson', email: 'r.anderson@gmail.com', phone: '+1 (415) 555-0142', network: 'ABC Company', source: 'Salesforce CRM', converted: false, lastActive: '3 days ago' },
+  { id: 2, name: 'Maria Garcia', email: 'maria.g@outlook.com', phone: '+1 (312) 555-0198', network: 'Elite Pest Control', source: 'HubSpot', converted: true, lastActive: '1 hour ago' },
+  { id: 3, name: 'James Wilson', email: 'jwilson@yahoo.com', phone: '+1 (206) 555-0177', network: 'Paramount Remodeling', source: 'LinkedIn Import', converted: false, lastActive: '1 week ago' },
+  { id: 4, name: 'Patricia Moore', email: 'p.moore@gmail.com', phone: '+1 (702) 555-0163', network: 'Sunshine Plumbing', source: 'CSV Upload', converted: false, lastActive: '5 days ago' },
+  { id: 5, name: 'Michael Taylor', email: 'm.taylor@icloud.com', phone: '+1 (305) 555-0119', network: 'First Coast HVAC', source: 'Salesforce CRM', converted: true, lastActive: '2 hours ago' },
+  { id: 6, name: 'Jennifer Thomas', email: 'jen.thomas@gmail.com', phone: '+1 (617) 555-0155', network: 'ABC Company', source: 'Google Contacts', converted: false, lastActive: '12 hours ago' },
+  { id: 7, name: 'William Jackson', email: 'wjackson@proton.me', phone: '+1 (503) 555-0188', network: 'Elite Pest Control', source: 'HubSpot', converted: false, lastActive: '4 days ago' },
+  { id: 8, name: 'Linda Martinez', email: 'linda.m@gmail.com', phone: '+1 (480) 555-0134', network: 'Paramount Remodeling', source: 'LinkedIn Import', converted: true, lastActive: '30 min ago' },
+  { id: 9, name: 'David White', email: 'dwhite@outlook.com', phone: '+1 (858) 555-0171', network: 'Sunshine Plumbing', source: 'CSV Upload', converted: false, lastActive: '2 weeks ago' },
+  { id: 10, name: 'Barbara Harris', email: 'b.harris@gmail.com', phone: '+1 (612) 555-0146', network: 'First Coast HVAC', source: 'Google Contacts', converted: false, lastActive: '6 days ago' },
+  { id: 11, name: 'Richard Clark', email: 'rclark@yahoo.com', phone: '+1 (720) 555-0192', network: 'ABC Company', source: 'Salesforce CRM', converted: false, lastActive: '3 hours ago' },
+  { id: 12, name: 'Susan Lewis', email: 'susan.lewis@icloud.com', phone: '+1 (404) 555-0128', network: 'Elite Pest Control', source: 'HubSpot', converted: true, lastActive: '45 min ago' },
+]
+
 export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashboardProps) {
   const router = useRouter()
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -62,6 +96,19 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<'all' | 'business' | 'bungee'>('all')
   const [isRefreshing, setIsRefreshing] = useState(false)
+
+  // Top-level section navigation
+  const [section, setSection] = useState<'command' | 'ledger'>('command')
+
+  // Identity Ledger (Cloud Vault) + Blitz Campaign state
+  const [contactSearch, setContactSearch] = useState('')
+  const [contactFilter, setContactFilter] = useState<'all' | 'converted' | 'unconverted'>('all')
+  const [selectedContacts, setSelectedContacts] = useState<number[]>([])
+  const [blitzOpen, setBlitzOpen] = useState(false)
+  const [blitzChannel, setBlitzChannel] = useState<'email' | 'sms'>('email')
+  const [blitzSubject, setBlitzSubject] = useState('')
+  const [blitzMessage, setBlitzMessage] = useState('')
+  const [blitzSent, setBlitzSent] = useState(false)
 
   // Global Metrics State
   const [metrics, setMetrics] = useState({
@@ -138,6 +185,46 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
     if (filter === 'all') return true
     return act.type === filter
   })
+
+  const filteredContacts = LEDGER_CONTACTS.filter((c) => {
+    const q = contactSearch.toLowerCase()
+    const matchesSearch =
+      c.name.toLowerCase().includes(q) ||
+      c.email.toLowerCase().includes(q) ||
+      c.network.toLowerCase().includes(q)
+    const matchesFilter =
+      contactFilter === 'all' ||
+      (contactFilter === 'converted' && c.converted) ||
+      (contactFilter === 'unconverted' && !c.converted)
+    return matchesSearch && matchesFilter
+  })
+
+  const totalContacts = LEDGER_CONTACTS.length
+  const convertedContacts = LEDGER_CONTACTS.filter((c) => c.converted).length
+  const conversionRate = Math.round((convertedContacts / totalContacts) * 100)
+
+  const toggleContact = (id: number) => {
+    setSelectedContacts((prev) =>
+      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
+    )
+  }
+
+  const toggleAllContacts = () => {
+    setSelectedContacts((prev) =>
+      prev.length === filteredContacts.length ? [] : filteredContacts.map((c) => c.id)
+    )
+  }
+
+  const launchBlitz = () => {
+    setBlitzSent(true)
+    setTimeout(() => {
+      setBlitzOpen(false)
+      setBlitzSent(false)
+      setBlitzSubject('')
+      setBlitzMessage('')
+      setSelectedContacts([])
+    }, 1600)
+  }
 
   const getStatusBadge = (status: ActivityStatus) => {
     const configs: Record<ActivityStatus, { bg: string; text: string; border: string }> = {
@@ -295,6 +382,36 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
         </div>
       </div>
 
+      {/* === SECTION TABS === */}
+      <div className="flex flex-wrap gap-2 mb-8">
+        <button
+          onClick={() => setSection('command')}
+          className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-bold uppercase tracking-wide cursor-pointer transition-colors"
+          style={{
+            backgroundColor: section === 'command' ? '#FF6B00' : '#111111',
+            color: section === 'command' ? '#FFFFFF' : '#888888',
+            border: section === 'command' ? 'none' : '1px solid #222222',
+          }}
+        >
+          <LayoutDashboard className="size-4" />
+          Command Center
+        </button>
+        <button
+          onClick={() => setSection('ledger')}
+          className="flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-bold uppercase tracking-wide cursor-pointer transition-colors"
+          style={{
+            backgroundColor: section === 'ledger' ? '#FF6B00' : '#111111',
+            color: section === 'ledger' ? '#FFFFFF' : '#888888',
+            border: section === 'ledger' ? 'none' : '1px solid #222222',
+          }}
+        >
+          <Database className="size-4" />
+          Identity Ledger
+        </button>
+      </div>
+
+      {section === 'command' && (
+      <>
       {/* === GLOBAL METRICS SUMMARY ROW === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {/* Active Marketplace Volume */}
@@ -697,6 +814,290 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
           )}
         </div>
       </div>
+      </>
+      )}
+
+      {section === 'ledger' && (
+        <>
+          {/* === IDENTITY LEDGER (THE CLOUD VAULT) === */}
+          <div className="mb-6">
+            <div
+              className="p-6 rounded-xl relative overflow-hidden mb-6"
+              style={{ backgroundColor: '#111111', border: '1px solid #1A1A1A', boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}
+            >
+              <div className="absolute top-0 left-0 w-full h-1" style={{ background: 'linear-gradient(90deg, #FF6B00, #FF8C00)' }} />
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg" style={{ backgroundColor: 'rgba(255, 107, 0, 0.1)' }}>
+                    <Fingerprint className="size-5" style={{ color: '#FF6B00' }} />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-white">The Cloud Vault</h2>
+                    <p className="text-xs" style={{ color: '#666666' }}>Unified identity ledger across all onboarded networks</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="px-4 py-2 rounded-lg text-center" style={{ backgroundColor: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.25)' }}>
+                    <p className="text-xl font-black" style={{ color: '#3B82F6' }}>{totalContacts}</p>
+                    <p className="text-[10px] uppercase tracking-wider" style={{ color: '#666666' }}>Contacts</p>
+                  </div>
+                  <div className="px-4 py-2 rounded-lg text-center" style={{ backgroundColor: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)' }}>
+                    <p className="text-xl font-black" style={{ color: '#10B981' }}>{convertedContacts}</p>
+                    <p className="text-[10px] uppercase tracking-wider" style={{ color: '#666666' }}>Converted</p>
+                  </div>
+                  <div className="px-4 py-2 rounded-lg text-center" style={{ backgroundColor: 'rgba(255,107,0,0.1)', border: '1px solid rgba(255,107,0,0.25)' }}>
+                    <p className="text-xl font-black" style={{ color: '#FF6B00' }}>{conversionRate}%</p>
+                    <p className="text-[10px] uppercase tracking-wider" style={{ color: '#666666' }}>Rate</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Controls */}
+            <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4" style={{ color: '#555555' }} />
+                <input
+                  value={contactSearch}
+                  onChange={(e) => setContactSearch(e.target.value)}
+                  placeholder="Search by name, email, or network..."
+                  className="w-full pl-10 pr-4 py-3 rounded-lg text-sm outline-none"
+                  style={{ backgroundColor: '#111111', border: '1px solid #222222', color: '#FFFFFF' }}
+                />
+              </div>
+              <div className="flex gap-2 p-1 rounded-lg" style={{ backgroundColor: '#111111', border: '1px solid #222222' }}>
+                {(['all', 'converted', 'unconverted'] as const).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setContactFilter(f)}
+                    className="px-3 py-2 rounded-md text-xs font-bold uppercase tracking-wide cursor-pointer transition-colors"
+                    style={{
+                      backgroundColor: contactFilter === f ? '#FF6B00' : 'transparent',
+                      color: contactFilter === f ? '#FFFFFF' : '#888888',
+                    }}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => setBlitzOpen(true)}
+                disabled={selectedContacts.length === 0}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-bold uppercase tracking-wide transition-opacity"
+                style={{
+                  backgroundColor: '#FF6B00',
+                  color: '#FFFFFF',
+                  opacity: selectedContacts.length === 0 ? 0.4 : 1,
+                  cursor: selectedContacts.length === 0 ? 'not-allowed' : 'pointer',
+                }}
+              >
+                <Zap className="size-4" />
+                Blitz Campaign
+                {selectedContacts.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: 'rgba(255,255,255,0.25)' }}>
+                    {selectedContacts.length}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {/* Contacts Table */}
+            <div className="rounded-xl overflow-hidden" style={{ backgroundColor: '#111111', border: '1px solid #1A1A1A', boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left" style={{ borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#0D0D0D' }}>
+                      <th className="px-5 py-4 w-10">
+                        <input
+                          type="checkbox"
+                          checked={filteredContacts.length > 0 && selectedContacts.length === filteredContacts.length}
+                          onChange={toggleAllContacts}
+                          aria-label="Select all contacts"
+                          className="size-4 cursor-pointer accent-[#FF6B00]"
+                        />
+                      </th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider" style={{ color: '#555555' }}>Contact</th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden md:table-cell" style={{ color: '#555555' }}>Network</th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden lg:table-cell" style={{ color: '#555555' }}>Source</th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider" style={{ color: '#555555' }}>Status</th>
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wider hidden sm:table-cell" style={{ color: '#555555' }}>Last Active</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredContacts.map((c) => (
+                      <tr key={c.id} style={{ borderBottom: '1px solid #1A1A1A' }} className="hover:bg-[#151515] transition-colors">
+                        <td className="px-5 py-4">
+                          <input
+                            type="checkbox"
+                            checked={selectedContacts.includes(c.id)}
+                            onChange={() => toggleContact(c.id)}
+                            aria-label={`Select ${c.name}`}
+                            className="size-4 cursor-pointer accent-[#FF6B00]"
+                          />
+                        </td>
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="size-9 rounded-full flex items-center justify-center text-xs font-bold text-white" style={{ backgroundColor: '#222222' }}>
+                              {c.name.split(' ').map((n) => n[0]).join('')}
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-white">{c.name}</p>
+                              <p className="text-xs" style={{ color: '#666666' }}>{c.email}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4 text-sm hidden md:table-cell" style={{ color: '#999999' }}>{c.network}</td>
+                        <td className="px-5 py-4 hidden lg:table-cell">
+                          <span className="px-3 py-1.5 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#CCCCCC', border: '1px solid rgba(255,255,255,0.1)' }}>
+                            {c.source}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4">
+                          {c.converted ? (
+                            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', border: '1px solid rgba(16,185,129,0.3)' }}>
+                              <CheckCircle className="size-3" /> Bungee
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-bold" style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#888888', border: '1px solid rgba(255,255,255,0.1)' }}>
+                              <XCircle className="size-3" /> Not Converted
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-5 py-4 text-sm hidden sm:table-cell" style={{ color: '#555555' }}>{c.lastActive}</td>
+                      </tr>
+                    ))}
+                    {filteredContacts.length === 0 && (
+                      <tr>
+                        <td colSpan={6} className="px-5 py-12 text-center text-sm" style={{ color: '#555555' }}>
+                          No contacts match your search.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* === BLITZ CAMPAIGN MODAL === */}
+      {blitzOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}
+          onClick={() => !blitzSent && setBlitzOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-xl overflow-hidden"
+            style={{ backgroundColor: '#111111', border: '1px solid #222222', boxShadow: '0 20px 60px rgba(0,0,0,0.6)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-6" style={{ borderBottom: '1px solid #1A1A1A' }}>
+              <div className="flex items-center gap-3">
+                <div className="size-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(255,107,0,0.15)' }}>
+                  <Zap className="size-5" style={{ color: '#FF6B00' }} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">Blitz Campaign</h3>
+                  <p className="text-xs" style={{ color: '#666666' }}>
+                    Broadcasting to <span className="font-bold" style={{ color: '#FF6B00' }}>{selectedContacts.length}</span> selected contact{selectedContacts.length === 1 ? '' : 's'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {blitzSent ? (
+              <div className="flex flex-col items-center justify-center gap-3 p-10">
+                <div className="size-14 rounded-full flex items-center justify-center" style={{ backgroundColor: 'rgba(16,185,129,0.15)' }}>
+                  <Send className="size-6" style={{ color: '#10B981' }} />
+                </div>
+                <p className="font-bold text-white">Blast Launched</p>
+                <p className="text-sm text-center" style={{ color: '#666666' }}>
+                  Your {blitzChannel === 'email' ? 'email' : 'SMS'} campaign is being delivered to {selectedContacts.length} contacts.
+                </p>
+              </div>
+            ) : (
+              <div className="p-6 space-y-4">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => setBlitzChannel('email')}
+                    className="flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-bold transition-colors"
+                    style={{
+                      backgroundColor: blitzChannel === 'email' ? '#FF6B00' : '#0A0A0A',
+                      color: blitzChannel === 'email' ? '#FFFFFF' : '#888888',
+                      border: blitzChannel === 'email' ? 'none' : '1px solid #222222',
+                    }}
+                  >
+                    <Mail className="size-4" /> Email
+                  </button>
+                  <button
+                    onClick={() => setBlitzChannel('sms')}
+                    className="flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-bold transition-colors"
+                    style={{
+                      backgroundColor: blitzChannel === 'sms' ? '#FF6B00' : '#0A0A0A',
+                      color: blitzChannel === 'sms' ? '#FFFFFF' : '#888888',
+                      border: blitzChannel === 'sms' ? 'none' : '1px solid #222222',
+                    }}
+                  >
+                    <MessageSquare className="size-4" /> SMS
+                  </button>
+                </div>
+
+                {blitzChannel === 'email' && (
+                  <div>
+                    <label className="text-xs font-bold uppercase tracking-wider block mb-2" style={{ color: '#666666' }}>Subject Line</label>
+                    <input
+                      value={blitzSubject}
+                      onChange={(e) => setBlitzSubject(e.target.value)}
+                      placeholder="Join the Bungee network today"
+                      className="w-full px-4 py-3 rounded-lg text-sm outline-none"
+                      style={{ backgroundColor: '#0A0A0A', border: '1px solid #222222', color: '#FFFFFF' }}
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="text-xs font-bold uppercase tracking-wider block mb-2" style={{ color: '#666666' }}>Message</label>
+                  <textarea
+                    value={blitzMessage}
+                    onChange={(e) => setBlitzMessage(e.target.value)}
+                    rows={5}
+                    placeholder={blitzChannel === 'email' ? 'Write your email message...' : 'Write your SMS message (160 char recommended)...'}
+                    className="w-full px-4 py-3 rounded-lg text-sm outline-none resize-none"
+                    style={{ backgroundColor: '#0A0A0A', border: '1px solid #222222', color: '#FFFFFF' }}
+                  />
+                  {blitzChannel === 'sms' && (
+                    <p className="text-[10px] text-right mt-1" style={{ color: '#555555' }}>{blitzMessage.length} characters</p>
+                  )}
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    onClick={() => setBlitzOpen(false)}
+                    className="px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-colors"
+                    style={{ backgroundColor: '#0A0A0A', color: '#888888', border: '1px solid #222222' }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={launchBlitz}
+                    disabled={!blitzMessage.trim() || (blitzChannel === 'email' && !blitzSubject.trim())}
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wide transition-opacity"
+                    style={{
+                      backgroundColor: '#FF6B00',
+                      color: '#FFFFFF',
+                      opacity: !blitzMessage.trim() || (blitzChannel === 'email' && !blitzSubject.trim()) ? 0.4 : 1,
+                    }}
+                  >
+                    <Send className="size-4" /> Launch Blast
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
