@@ -96,6 +96,169 @@ const LEDGER_CONTACTS: LedgerContact[] = [
   { id: 15, name: 'Christopher King', email: 'c.king@icloud.com', phone: '+1 (503) 555-0244', network: 'Rose City Plumbing', source: 'HubSpot', city: 'Portland, OR', industry: 'Plumbing', converted: true, lastActive: '20 min ago', joinedDate: 'Oct 11, 2025', referrals: 12, lifetimeValue: 1980 },
 ]
 
+interface PartyStat {
+  label: string
+  value: string
+}
+
+interface PartyLogEntry {
+  detail: string
+  volume: string
+  time: string
+  status: ActivityStatus
+}
+
+interface PartyProfile {
+  type: ActivityType
+  location: string
+  joined: string
+  industry?: string
+  trustScore: number
+  stats: PartyStat[]
+  log: PartyLogEntry[]
+}
+
+// Per-party dossiers surfaced when an entity is opened in the Command Center
+const PARTY_PROFILES: Record<string, PartyProfile> = {
+  'ABC Company': {
+    type: 'business', location: 'Boston, MA', joined: 'Jan 2026', industry: 'HVAC', trustScore: 92,
+    stats: [
+      { label: 'Bounties Posted', value: '18' },
+      { label: 'Total Spend', value: '$4,280' },
+      { label: 'In Escrow', value: '$620' },
+      { label: 'Leads Won', value: '11' },
+    ],
+    log: [
+      { detail: '$100 Bounty Posted for HVAC Lead', volume: '$100.00', time: 'Just Now', status: 'Campaign Created' },
+      { detail: 'Escrow funded for winter maintenance campaign', volume: '$300.00', time: '2 days ago', status: 'Escrow Cleared' },
+      { detail: 'Lead converted — payout released to Bungee', volume: '$120.00', time: '4 days ago', status: 'Payout Sent' },
+      { detail: '$250 Bounty Posted for install referral', volume: '$250.00', time: '1 week ago', status: 'Campaign Created' },
+    ],
+  },
+  'Elite Pest Control': {
+    type: 'business', location: 'Chicago, IL', joined: 'Feb 2026', industry: 'Pest Control', trustScore: 88,
+    stats: [
+      { label: 'Bounties Posted', value: '24' },
+      { label: 'Total Spend', value: '$6,150' },
+      { label: 'In Escrow', value: '$900' },
+      { label: 'Leads Won', value: '16' },
+    ],
+    log: [
+      { detail: '$250 Bounty for Emergency Service Lead', volume: '$250.00', time: '8 mins ago', status: 'Campaign Created' },
+      { detail: 'AI validation passed for termite referral', volume: '$180.00', time: '1 day ago', status: 'AI Vetted' },
+      { detail: 'Escrow released after job completion', volume: '$220.00', time: '3 days ago', status: 'Escrow Cleared' },
+    ],
+  },
+  'Paramount Remodeling': {
+    type: 'business', location: 'Phoenix, AZ', joined: 'Oct 2025', industry: 'Remodeling', trustScore: 95,
+    stats: [
+      { label: 'Bounties Posted', value: '31' },
+      { label: 'Total Spend', value: '$11,400' },
+      { label: 'In Escrow', value: '$1,600' },
+      { label: 'Leads Won', value: '27' },
+    ],
+    log: [
+      { detail: 'Escrow released after job completion', volume: '$400.00', time: '32 mins ago', status: 'Escrow Cleared' },
+      { detail: '$500 Bounty Posted for kitchen remodel', volume: '$500.00', time: '2 days ago', status: 'Campaign Created' },
+      { detail: 'Referral converted — payout released', volume: '$375.00', time: '5 days ago', status: 'Payout Sent' },
+    ],
+  },
+  'Sunshine Plumbing': {
+    type: 'business', location: 'Las Vegas, NV', joined: 'Jan 2026', industry: 'Plumbing', trustScore: 84,
+    stats: [
+      { label: 'Bounties Posted', value: '9' },
+      { label: 'Total Spend', value: '$1,975' },
+      { label: 'In Escrow', value: '$175' },
+      { label: 'Leads Won', value: '5' },
+    ],
+    log: [
+      { detail: '$175 Bounty Posted for Plumbing Lead', volume: '$175.00', time: '1.5 hours ago', status: 'Campaign Created' },
+      { detail: 'Lead under AI integrity review', volume: '$175.00', time: '1.5 hours ago', status: 'Processing' },
+    ],
+  },
+  'First Coast HVAC': {
+    type: 'business', location: 'Miami, FL', joined: 'Nov 2025', industry: 'HVAC', trustScore: 90,
+    stats: [
+      { label: 'Bounties Posted', value: '21' },
+      { label: 'Total Spend', value: '$7,830' },
+      { label: 'In Escrow', value: '$0' },
+      { label: 'Leads Won', value: '19' },
+    ],
+    log: [
+      { detail: 'Campaign funds cleared from escrow', volume: '$361.00', time: '3 hours ago', status: 'Escrow Cleared' },
+      { detail: 'AI validation passed for AC install lead', volume: '$240.00', time: '2 days ago', status: 'AI Vetted' },
+      { detail: 'Payout released to referring Bungee', volume: '$180.00', time: '6 days ago', status: 'Payout Sent' },
+    ],
+  },
+  'Jim V.': {
+    type: 'bungee', location: 'Austin, TX', joined: 'Aug 2025', trustScore: 96,
+    stats: [
+      { label: 'Referrals', value: '42' },
+      { label: 'Total Earnings', value: '$3,150' },
+      { label: 'Conversion', value: '68%' },
+      { label: 'Pending', value: '$75' },
+    ],
+    log: [
+      { detail: 'Referral submitted -> Payout Allocation', volume: '$75.00', time: '2 mins ago', status: 'Referral Pending' },
+      { detail: 'Referral converted for HVAC merchant', volume: '$90.00', time: '3 days ago', status: 'Payout Sent' },
+      { detail: 'AI validation passed for plumbing lead', volume: '$60.00', time: '1 week ago', status: 'AI Vetted' },
+    ],
+  },
+  'Sarah K.': {
+    type: 'bungee', location: 'Denver, CO', joined: 'Sep 2025', trustScore: 93,
+    stats: [
+      { label: 'Referrals', value: '35' },
+      { label: 'Total Earnings', value: '$2,890' },
+      { label: 'Conversion', value: '71%' },
+      { label: 'Pending', value: '$112.50' },
+    ],
+    log: [
+      { detail: 'AI validation passed for roofing referral', volume: '$150.00', time: '15 mins ago', status: 'AI Vetted' },
+      { detail: 'Payout processed via Stripe Connect', volume: '$95.00', time: '4 days ago', status: 'Payout Sent' },
+    ],
+  },
+  'David L.': {
+    type: 'bungee', location: 'Seattle, WA', joined: 'Jul 2025', trustScore: 91,
+    stats: [
+      { label: 'Referrals', value: '58' },
+      { label: 'Total Earnings', value: '$4,620' },
+      { label: 'Conversion', value: '74%' },
+      { label: 'Pending', value: '$0' },
+    ],
+    log: [
+      { detail: 'Payout processed via Stripe Connect', volume: '$120.00', time: '1 hour ago', status: 'Payout Sent' },
+      { detail: 'Referral converted for remodeling merchant', volume: '$210.00', time: '2 days ago', status: 'Payout Sent' },
+      { detail: 'AI validation passed for HVAC lead', volume: '$85.00', time: '5 days ago', status: 'AI Vetted' },
+    ],
+  },
+  'Jennifer M.': {
+    type: 'bungee', location: 'Portland, OR', joined: 'Dec 2025', trustScore: 79,
+    stats: [
+      { label: 'Referrals', value: '17' },
+      { label: 'Total Earnings', value: '$1,240' },
+      { label: 'Conversion', value: '52%' },
+      { label: 'Pending', value: '$200' },
+    ],
+    log: [
+      { detail: 'Referral under AI integrity review', volume: '$200.00', time: '2 hours ago', status: 'Processing' },
+      { detail: 'Referral converted for pest control merchant', volume: '$70.00', time: '1 week ago', status: 'Payout Sent' },
+    ],
+  },
+  'Michael S.': {
+    type: 'bungee', location: 'Nashville, TN', joined: 'Oct 2025', trustScore: 89,
+    stats: [
+      { label: 'Referrals', value: '29' },
+      { label: 'Total Earnings', value: '$2,110' },
+      { label: 'Conversion', value: '66%' },
+      { label: 'Pending', value: '$63.75' },
+    ],
+    log: [
+      { detail: 'Successful referral conversion recorded', volume: '$85.00', time: '4 hours ago', status: 'AI Vetted' },
+      { detail: 'Payout processed via Stripe Connect', volume: '$110.00', time: '3 days ago', status: 'Payout Sent' },
+    ],
+  },
+}
+
 export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashboardProps) {
   const router = useRouter()
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -104,6 +267,9 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
   const [error, setError] = useState('')
   const [filter, setFilter] = useState<'all' | 'business' | 'bungee'>('all')
   const [isRefreshing, setIsRefreshing] = useState(false)
+
+  // Opened merchant / bungee party dossier
+  const [openParty, setOpenParty] = useState<{ name: string; type: ActivityType } | null>(null)
 
   // Top-level section navigation
   const [section, setSection] = useState<'command' | 'ledger'>('command')
@@ -197,6 +363,33 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
     if (filter === 'all') return true
     return act.type === filter
   })
+
+  const getPartyProfile = (name: string, type: ActivityType): PartyProfile => {
+    if (PARTY_PROFILES[name]) return PARTY_PROFILES[name]
+    // Fallback dossier built from live activity stream for any unlisted party
+    const own = activities.filter((a) => a.target === name)
+    return {
+      type,
+      location: 'Unknown',
+      joined: '—',
+      trustScore: 80,
+      stats:
+        type === 'business'
+          ? [
+              { label: 'Bounties Posted', value: String(own.length) },
+              { label: 'Total Spend', value: '—' },
+              { label: 'In Escrow', value: '—' },
+              { label: 'Leads Won', value: '—' },
+            ]
+          : [
+              { label: 'Referrals', value: String(own.length) },
+              { label: 'Total Earnings', value: '—' },
+              { label: 'Conversion', value: '—' },
+              { label: 'Pending', value: '—' },
+            ],
+      log: own.map((a) => ({ detail: a.detail, volume: a.volume, time: a.time, status: a.status })),
+    }
+  }
 
   const cityOptions = Array.from(new Set(LEDGER_CONTACTS.map((c) => c.city))).sort()
   const industryOptions = Array.from(new Set(LEDGER_CONTACTS.map((c) => c.industry))).sort()
@@ -619,7 +812,16 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
                           {act.type === 'business' ? 'MERCHANT' : 'BUNGEE'}
                         </span>
                       </td>
-                      <td className="px-5 py-4 font-semibold text-white">{act.target}</td>
+                      <td className="px-5 py-4">
+                        <button
+                          onClick={() => setOpenParty({ name: act.target, type: act.type })}
+                          className="font-semibold text-white inline-flex items-center gap-1.5 hover:underline cursor-pointer"
+                          style={{ textUnderlineOffset: '3px' }}
+                        >
+                          {act.target}
+                          <Eye className="size-3.5" style={{ color: '#FF6B00' }} />
+                        </button>
+                      </td>
                       <td className="px-5 py-4 text-sm" style={{ color: '#999999' }}>{act.detail}</td>
                       <td className="px-5 py-4 font-bold font-mono" style={{ color: '#FF6B00' }}>{act.volume}</td>
                       <td className="px-5 py-4 text-xs font-mono" style={{ color: '#666666' }}>{act.allocation || '—'}</td>
@@ -671,7 +873,14 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
                       {act.status}
                     </span>
                   </div>
-                  <p className="font-bold text-white">{act.target}</p>
+                  <button
+                    onClick={() => setOpenParty({ name: act.target, type: act.type })}
+                    className="font-bold text-white inline-flex items-center gap-1.5 hover:underline cursor-pointer"
+                    style={{ textUnderlineOffset: '3px' }}
+                  >
+                    {act.target}
+                    <Eye className="size-3.5" style={{ color: '#FF6B00' }} />
+                  </button>
                   <p className="text-sm" style={{ color: '#999999' }}>{act.detail}</p>
                   {act.allocation && (
                     <p className="text-xs font-mono" style={{ color: '#666666' }}>{act.allocation}</p>
@@ -1085,6 +1294,122 @@ export default function CorporateAdminDashboard({ onClose }: CorporateAdminDashb
           </div>
         </>
       )}
+
+      {/* === MERCHANT / BUNGEE PARTY DOSSIER MODAL === */}
+      {openParty && (() => {
+        const profile = getPartyProfile(openParty.name, openParty.type)
+        const isMerchant = openParty.type === 'business'
+        const accent = isMerchant ? '#FF6B00' : '#3B82F6'
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}
+            onClick={() => setOpenParty(null)}
+          >
+            <div
+              className="w-full max-w-2xl rounded-xl overflow-hidden max-h-[90vh] flex flex-col"
+              style={{ backgroundColor: '#111111', border: '1px solid #222222', boxShadow: '0 20px 60px rgba(0,0,0,0.6)' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="p-6 relative" style={{ borderBottom: '1px solid #1A1A1A' }}>
+                <div className="absolute top-0 left-0 w-full h-1" style={{ background: `linear-gradient(90deg, ${accent}, ${isMerchant ? '#FF8C00' : '#60A5FA'})` }} />
+                <button
+                  onClick={() => setOpenParty(null)}
+                  className="absolute top-5 right-5 flex items-center justify-center size-8 rounded-lg transition-colors"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
+                  aria-label="Close"
+                >
+                  <X className="size-4" style={{ color: '#888888' }} />
+                </button>
+                <div className="flex items-center gap-4">
+                  <div className="size-14 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${accent}1A`, border: `1px solid ${accent}40` }}>
+                    {isMerchant ? <Building2 className="size-7" style={{ color: accent }} /> : <UserCheck className="size-7" style={{ color: accent }} />}
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold text-white">{openParty.name}</h3>
+                    <div className="flex items-center flex-wrap gap-2 mt-1">
+                      <span className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wide" style={{ backgroundColor: `${accent}1A`, color: accent, border: `1px solid ${accent}40` }}>
+                        {isMerchant ? 'Merchant' : 'Bungee'}
+                      </span>
+                      <span className="text-xs" style={{ color: '#666666' }}>{profile.location}</span>
+                      <span className="text-xs" style={{ color: '#444444' }}>•</span>
+                      <span className="text-xs" style={{ color: '#666666' }}>Joined {profile.joined}</span>
+                      {profile.industry && (
+                        <>
+                          <span className="text-xs" style={{ color: '#444444' }}>•</span>
+                          <span className="text-xs" style={{ color: '#666666' }}>{profile.industry}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Scrollable body */}
+              <div className="p-6 space-y-5 overflow-y-auto">
+                {/* Trust score */}
+                <div className="flex items-center justify-between px-4 py-3 rounded-lg" style={{ backgroundColor: '#0A0A0A', border: '1px solid #1A1A1A' }}>
+                  <div className="flex items-center gap-2">
+                    <Shield className="size-4" style={{ color: profile.trustScore >= 85 ? '#10B981' : profile.trustScore >= 70 ? '#FBB024' : '#EF4444' }} />
+                    <span className="text-xs uppercase tracking-wider font-bold" style={{ color: '#666666' }}>Trust Score</span>
+                  </div>
+                  <span className="text-lg font-black" style={{ color: profile.trustScore >= 85 ? '#10B981' : profile.trustScore >= 70 ? '#FBB024' : '#EF4444' }}>
+                    {profile.trustScore}/100
+                  </span>
+                </div>
+
+                {/* Stats grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {profile.stats.map((s) => (
+                    <div key={s.label} className="px-4 py-3 rounded-lg" style={{ backgroundColor: '#0A0A0A', border: '1px solid #1A1A1A' }}>
+                      <p className="text-xl font-black text-white">{s.value}</p>
+                      <p className="text-[10px] uppercase tracking-wider mt-1" style={{ color: '#666666' }}>{s.label}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Activity log */}
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Activity className="size-4" style={{ color: accent }} />
+                    <h4 className="text-sm font-bold uppercase tracking-wider text-white">Activity History</h4>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: '#888888' }}>
+                      {profile.log.length}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {profile.log.map((entry, i) => {
+                      const statusStyle = getStatusBadge(entry.status)
+                      return (
+                        <div key={i} className="flex items-start justify-between gap-3 p-3 rounded-lg" style={{ backgroundColor: '#0A0A0A', border: '1px solid #1A1A1A' }}>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm text-white">{entry.detail}</p>
+                            <div className="flex items-center gap-2 mt-1.5">
+                              <span className="text-xs font-bold font-mono" style={{ color: accent }}>{entry.volume}</span>
+                              <span className="text-xs" style={{ color: '#444444' }}>•</span>
+                              <span className="text-xs" style={{ color: '#555555' }}>{entry.time}</span>
+                            </div>
+                          </div>
+                          <span
+                            className="px-2.5 py-1 rounded-md text-[10px] font-bold whitespace-nowrap"
+                            style={{ backgroundColor: statusStyle.bg, color: statusStyle.text, border: `1px solid ${statusStyle.border}` }}
+                          >
+                            {entry.status}
+                          </span>
+                        </div>
+                      )
+                    })}
+                    {profile.log.length === 0 && (
+                      <p className="text-sm text-center py-6" style={{ color: '#555555' }}>No recorded activity yet.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       {/* === IDENTITY DETAIL MODAL === */}
       {openContact && (
